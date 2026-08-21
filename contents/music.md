@@ -18,6 +18,8 @@ Here's a list of some of my live coding performances, mostly just snippets of lo
 
 [MicroBlocks live coding sessions at Robolot 2024](https://youtu.be/8em5XUcPC-8?t=9561)
 
+[Letting the audience change my music live with a huge remote at Niu espai artístic (Barcelona)](/files/remote.mp4)
+
 [Live Coding a sampler and a sound module with MicroBlocks at Niu espai artístic (Barcelona)](https://gitlab.com/bromagosa/sta-monica-2024/-/raw/master/media/session1.mp4?ref_type=heads)
 
 [Live Coding with MicroBlocks at Niu espai artístic (Barcelona)](https://youtu.be/ox50OK8sF_0)
