@@ -9,6 +9,7 @@
 	word-spacing: 0;
 	font-weight: normal;
 	line-height: 1em;
+	font-size: 1em;
 	::selection {
 		color: white;
 		background: blue;
@@ -22,6 +23,9 @@ body {
 }
 
 h1, h2, h3, h4 {
+	font-weight: normal;
+	line-height: 1em;
+	font-size: 1em;
 	background: brown;
 	color: white;
 	margin: 1em 0;
@@ -53,6 +57,11 @@ ul {
 			color: white;
 			cursor: pointer;
 		}
+	}
+	span {
+		position: absolute;
+		right: 1ch;
+		color: darkgray;
 	}
 }
 
@@ -106,6 +115,7 @@ ul {
 			justify-content: space-between;
 			color: white;
 			a {
+				padding-left: 1px;
 				cursor: pointer;
 			}
 		}
