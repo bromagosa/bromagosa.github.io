@@ -9,6 +9,12 @@ class CLIWindow extends HTMLElement {
 	constructor() {
 		super();
 		this.classList.add('window');
+
+		// for resize purposes
+		this.minWidth = 40 * emX;
+		this.minHeight = 10 * emY;
+		this.lastX = 0;
+		this.lastY = 0;
 	}
 
 	connectedCallback() {
@@ -24,9 +30,11 @@ class CLIWindow extends HTMLElement {
 		this.append(body);
 
 		makeDraggable(this);
+
+		this.setSize(60 * emX, 22 * emY, true);
 	}
 
-	titleBar(){
+	titleBar() {
 		let titleBar = document.createElement('div');
 		titleBar.classList.add('titlebar');
 		titleBar.innerHTML =
@@ -50,14 +58,67 @@ class CLIWindow extends HTMLElement {
 		bar.classList.add('scrollbar');
 		let up = document.createElement('a');
 		let down = document.createElement('a');
-		down.innerText = '↑';
-		down.onclick = () => this.scrollDown(1);
+		let resize = document.createElement('a');
 		up.innerText = '↓';
 		up.onclick = () => this.scrollUp(1);
+		down.innerText = '↑';
+		down.onclick = () => this.scrollDown(1);
+		resize.innerText = '#';
+		resize.onpointerdown = (e) => this.startResize(e);
+
 		bar.append(down);
 		bar.append(up);
+		bar.append(resize);
 		return bar;
 	}
+
+	setSize(newWidth, newHeight, endResize) {
+		newWidth = xFit(newWidth, document.documentElement.clientWidth - emX);
+		newHeight = yFit(newHeight, document.documentElement.clientHeight - 2 * emY);
+		this.style.width = newWidth + 'px';
+		this.style.height = newHeight + 'px';
+		if (endResize) {
+			this.width = newWidth;
+			this.height = newHeight;
+		}
+	}
+
+	startResize(event) {
+		event = event || window.event;
+		event.preventDefault();
+		this.lastX = event.clientX;
+		this.lastY = event.clientY;
+		document.onpointerup = (e) => this.endResize(e);
+		document.onpointermove = (e) => this.resize(e);
+	}
+
+	resize(event) {
+		event = event || window.event;
+		event.preventDefault();
+
+		let newX = event.clientX,
+			newY = event.clientY,
+			newWidth = Math.max(
+				this.minWidth,
+				this.width + (newX - this.lastX)
+			),
+			newHeight = Math.max(
+				this.minHeight,
+				this.height + (newY - this.lastY)
+			);
+
+		this.setSize(newWidth, newHeight);
+	}
+
+	endResize(event) {
+		this.setSize(
+			parseInt(this.style.width),
+			parseInt(this.style.height),
+			true);
+		document.onpointerup = null;
+		document.onpointermove = null;
+	}
+
 
 	scrollDown(steps) { this.contents.scrollTop -= emY * steps; }
 	scrollUp(steps) { this.contents.scrollTop += emY * steps; }
@@ -80,8 +141,9 @@ class CLIWindow extends HTMLElement {
 customElements.define('win-', CLIWindow);
 
 function makeDraggable(element) {
-	element.querySelector('.titlebar').addEventListener('mousedown', (e) => startDragging(e, element));
-	document.addEventListener('mouseup', (e) => stopDragging(e, element));
+	element.querySelector('.titlebar').addEventListener('pointerdown', (e) =>
+		startDragging(e, element));
+	document.addEventListener('pointerup', (e) => stopDragging(e, element));
 };
 
 function startDragging(event, element) {
@@ -93,40 +155,40 @@ function startDragging(event, element) {
 	offsetY = event.clientY - element.getBoundingClientRect().top;
 	element.classList.add('dragging');
 	element.dragFunction = (e) => dragElement(e, element);
-	document.addEventListener('mousemove', element.dragFunction);
+	document.addEventListener('pointermove', element.dragFunction);
 }
 
 function dragElement(event, element) {
 	event.preventDefault();
 	let x = event.clientX - offsetX;
 	let y = event.clientY - offsetY;
-	element.style.left = xFit(x) + 'px';
-	element.style.top = yFit(y) + 'px';
+	element.style.left = xFit(x, maxX) + 'px';
+	element.style.top = yFit(y, maxY) + 'px';
 	element.style.zIndex = maxZindex;
 }
 
 function stopDragging(event, element) {
 	element.classList.remove('dragging');
-	document.removeEventListener('mousemove', element.dragFunction);
+	document.removeEventListener('pointermove', element.dragFunction);
 }
 
-function xFit(number) {
+function xFit(number, max) {
 	return Math.min(
 		Math.max(
 			Math.floor(number / emX) * emX,
 			0
 		),
-		maxX
+		max
 	);
 };
 
-function yFit(number) {
+function yFit(number, max) {
 	return Math.min(
 		Math.max(
 			Math.floor(number / emY) * emY,
 			emY
 		),
-		maxY
+		max
 	);
 };
 
