@@ -31,6 +31,7 @@ class CLIWindow extends HTMLElement {
 
 		makeDraggable(this);
 
+		this.addEventListener('click', (e) => setActive(this));
 		this.setSize(60 * emX, 22 * emY, true);
 	}
 
@@ -125,8 +126,7 @@ class CLIWindow extends HTMLElement {
 
 	show() {
 		this.classList.remove('hidden');
-		maxZindex++;
-		this.style.zIndex = maxZindex;
+		setActive(this);
 		if (!this.style.left) {
 			this.style.left = lastLeft + 'px';
 			this.style.top = lastTop + 'px';
@@ -164,7 +164,14 @@ function dragElement(event, element) {
 	let y = event.clientY - offsetY;
 	element.style.left = xFit(x, maxX) + 'px';
 	element.style.top = yFit(y, maxY) + 'px';
-	element.style.zIndex = maxZindex;
+	setActive(element);
+}
+
+function setActive(aWindow) {
+	maxZindex++;
+	aWindow.style.zIndex = maxZindex;
+	document.querySelectorAll('win-').forEach(w => w.classList.remove('active'));
+	aWindow.classList.add('active');
 }
 
 function stopDragging(event, element) {
