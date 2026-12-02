@@ -31,7 +31,11 @@ class CLIWindow extends HTMLElement {
 
 		makeDraggable(this);
 
-		this.addEventListener('click', (e) => setActive(this));
+		this.addEventListener('click', (e) => {
+			if (!e.target.classList.contains('close')) {
+				setActive(this);
+			}
+		});
 		this.setSize(60 * emX, 22 * emY, true);
 	}
 
@@ -120,7 +124,6 @@ class CLIWindow extends HTMLElement {
 		document.onpointermove = null;
 	}
 
-
 	scrollDown(steps) { this.contents.scrollTop -= emY * steps; }
 	scrollUp(steps) { this.contents.scrollTop += emY * steps; }
 
@@ -135,7 +138,11 @@ class CLIWindow extends HTMLElement {
 		}
 
 	}
-	hide() { this.classList.add('hidden'); }
+	hide() {
+		this.classList.add('hidden');
+		let firstWin = document.querySelector('.window:not(.hidden)');
+		if (firstWin) { setActive(firstWin); }
+	}
 }
 
 customElements.define('win-', CLIWindow);
